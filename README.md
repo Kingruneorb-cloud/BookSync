@@ -1,0 +1,45 @@
+# BookSync: the Android app
+
+Version 1.6.1.
+
+**[Download BookSync.apk](https://github.com/Kingruneorb-cloud/BookSync/raw/android-app/BookSync.apk)**
+
+That link always gives the newest app. It is the same file that comes with the
+[PC + Android](https://github.com/Kingruneorb-cloud/BookSync/tree/pc-android) and
+[Linux server + Android](https://github.com/Kingruneorb-cloud/BookSync/tree/linux-pc-android)
+downloads, and it works with either setup.
+
+## What you need
+
+- An Android phone or tablet with Android 8 or newer.
+- To link an ebook to its audiobook, the BookSync program on a computer from one of the two
+  downloads above. Without it the app still reads ebooks and plays audiobooks; they are just not
+  linked to each other.
+
+## Installing
+
+1. On the phone, tap the download link above. If the browser warns that the file might be
+   harmful, choose **Download anyway**.
+2. Open the downloaded `BookSync.apk` (from the browser's download notification, or the
+   Downloads folder in the Files app).
+3. Android asks once whether your browser or file manager may install apps. Tap **Settings**,
+   turn on **Allow from this source**, and go back.
+4. Tap **Install**.
+5. Google Play Protect may say it does not recognise the app. That is expected for an app from
+   outside the Play Store. Choose **Install anyway**.
+6. Open BookSync. When it asks for **All files access**, turn it on. It needs this to find the
+   ebooks and audiobooks already on the phone.
+7. To connect it to your computer, open **Get from PC** and type in the address and pairing code
+   that BookSync shows there (the guide in your computer's download says where).
+
+The exact wording of Android's prompts differs a little between phone makers.
+
+## Updating
+
+Do steps 1, 2 and 4 again with the newer file and tap **Update**. Installing over an older
+version keeps your books, reading positions and settings.
+
+## Checking the download
+
+`BookSync.apk.sha256` in this branch holds the file's SHA-256 checksum, if you want to check that
+your download is complete.
