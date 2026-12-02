@@ -1,6 +1,6 @@
 # BookSync: the Android app
 
-Version 1.6.1.
+Version 1.6.2.
 
 **[Download BookSync.apk](https://github.com/Kingruneorb-cloud/BookSync/raw/android-app/BookSync.apk)**
 
