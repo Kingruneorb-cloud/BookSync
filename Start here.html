@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BookSync 1.6.1: start here</title>
+<style>
+  :root { --bg: #faf8f4; --fg: #22201c; --dim: #6b655c; --line: #ddd6ca; --card: #fff; --accent: #8a4b1f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #171614; --fg: #e9e4da; --dim: #a39c90; --line: #37332d; --card: #201e1b; --accent: #e0a070; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font-size: 2rem; margin: 0 0 .25rem; }
+  h2 { font-size: 1.3rem; margin: 2.6rem 0 .6rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 1.6rem 0 .3rem; }
+  p, li { margin: .5rem 0; }
+  .lead { font-size: 1.1rem; color: var(--dim); margin-top: 0; }
+  .ver { color: var(--dim); font-size: .9rem; }
+  ol, ul { padding-left: 1.4rem; }
+  code, kbd { font: .92em Consolas, monospace; background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: .05em .35em; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .9rem 1.1rem; margin: 1rem 0; }
+  .card p:first-child { margin-top: 0; } .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+  b { color: var(--accent); font-weight: 600; }
+  nav { margin: 1.4rem 0 0; display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: .95rem; }
+  a { color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; margin: .8rem 0; }
+  th, td { text-align: left; vertical-align: top; padding: .45rem .6rem .45rem 0; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; width: 38%; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>BookSync</h1>
+<p class="lead">Read an ebook and listen to its audiobook as one book. The text follows the narrator, and the narrator picks up from wherever you stopped reading.</p>
+<p class="ver">Version 1.6.1. A Windows PC and an Android phone are all it uses.</p>
+
+<nav>
+  <a href="#need">What you need</a>
+  <a href="#pc">1. Set up the PC</a>
+  <a href="#phone">2. Install the app</a>
+  <a href="#connect">3. Connect them</a>
+  <a href="#books">4. Add books</a>
+  <a href="#use">Reading and listening</a>
+  <a href="#car">Android Auto</a>
+  <a href="#help">If something goes wrong</a>
+</nav>
+
+<div class="card">
+  <p><b>How it fits together.</b> The PC does the heavy work once per book: it listens to the audiobook and works out when each word is spoken. The phone then holds the finished book and needs nothing else. It works with the PC switched off, away from home and in the car.</p>
+</div>
+
+<h2 id="need">What you need</h2>
+<table>
+  <tr><th>A Windows PC</th><td>Windows 10 or 11, about 6 GB of free disk space, and an internet connection for the first run. An NVIDIA graphics card makes syncing fast (10 to 20 minutes for a 10-hour book on a recent card). Without one it still works, with a smaller speech model, and a long book can take hours.</td></tr>
+  <tr><th>Python</th><td>Free, from <a href="https://www.python.org/downloads/windows/">python.org</a>. Version 3.12 is the safe choice. If it is missing, <code>start.bat</code> tells you so.</td></tr>
+  <tr><th>An Android phone</th><td>Android 8 or newer, on the same Wi-Fi as the PC while books are being synced or downloaded.</td></tr>
+  <tr><th>Your own books</th><td>Ebooks as EPUB or TXT. Audiobooks as m4b, m4a, mp3, aac, ogg, opus, flac or wav. Copy-protected files (Kindle, Audible <code>.aax</code>) will not open.</td></tr>
+</table>
+
+<h2 id="pc">1. Set up the PC</h2>
+<ol>
+  <li>Unzip this folder somewhere it can stay, for example <code>Documents\BookSync</code>. Your library is kept inside it.</li>
+  <li>Double-click <b>start.bat</b>. The first run downloads about 1.5 GB of packages into this folder and takes 5 to 15 minutes. Later starts take a few seconds.</li>
+  <li>Windows asks whether Python may use the network. Allow it on <b>private</b> networks. The phone cannot reach the PC otherwise.</li>
+  <li>Your browser opens the library page, <code>http://127.0.0.1:8765</code>. Leave the black window open while you use BookSync. Closing it stops BookSync.</li>
+</ol>
+
+<h2 id="phone">2. Install the app on the phone</h2>
+<ol>
+  <li>Copy <b>BookSync.apk</b> to the phone: by USB cable, or send it to yourself by email or a cloud drive.</li>
+  <li>Open it on the phone. Android asks once whether that app may install other apps. Allow it, then tap Install.</li>
+  <li>Google Play Protect may say it does not recognise the app. That is expected for an app that did not come from the Play Store. Choose to install it anyway.</li>
+  <li>Open BookSync. When it asks for <b>All files access</b>, turn it on. It needs this to find the ebooks and audiobooks already on the phone.</li>
+</ol>
+
+<h2 id="connect">3. Connect the phone to the PC</h2>
+<ol>
+  <li>On the PC, scroll to the bottom of the library page. Under <b>Phone app</b> it shows the PC's address (something like <code>http://192.168.1.20:8765</code>) and a pairing code.</li>
+  <li>On the phone, open <b>Get from PC</b>, type both in, and tap <b>Connect</b>.</li>
+</ol>
+<p>This is done once. The phone remembers the PC.</p>
+
+<h2 id="books">4. Add books</h2>
+<p>There are two ways. Use whichever suits where your files are.</p>
+
+<h3>Files on the PC</h3>
+<ol>
+  <li>On the library page, under <b>Add a book</b>, pick the ebook, then the audiobook: one file, or a folder of tracks.</li>
+  <li>Click <b>Import</b>. The book appears at once and is synced in the background. The very first book also downloads the speech model (1.6 GB with an NVIDIA card, about 0.5 GB without).</li>
+  <li>On the phone, open <b>Get from PC</b> and tap <b>Download all</b>, or download one book.</li>
+</ol>
+
+<h3>Files on the phone</h3>
+<ol>
+  <li>Tap <b>Add a book</b> and search for the title, or open <b>Files on this phone</b> and add what it found.</li>
+  <li>You can read or listen straight away. When a book has both its ebook and its audio, the phone sends it to the PC over Wi-Fi to be synced, and the result comes back by itself. The PC has to be running for that.</li>
+</ol>
+
+<div class="card">
+  <p><b>Try it first.</b> The <code>sample</code> folder holds a two-minute test book: <code>the-western-sea.epub</code> and its <code>audio</code> folder. Import those on the PC to see the whole thing work before adding a real book.</p>
+</div>
+
+<p>An ebook alone or an audiobook alone is fine too. Add the other half later and the book is completed.</p>
+
+<h2 id="use">Reading and listening</h2>
+<h3>The shelf</h3>
+<ul>
+  <li>Tap a book to open it. Press and hold for its details.</li>
+  <li><b>Sort</b> orders the shelf by recently read, date added, title, author or series. <b>Filter</b> narrows it.</li>
+  <li>A label on a cover says what is still missing: "No text", "No audio" or "Not synced".</li>
+</ul>
+<h3>Reading</h3>
+<ul>
+  <li>Turn the page by tapping the left or right side, swiping, or pressing a volume button while the audio is paused.</li>
+  <li>Tap the middle of the page for the controls: contents, search, text size and theme, the page slider and the player.</li>
+  <li>Press and hold to select a passage, then tap <b>Highlight</b>.</li>
+  <li>The screen stays on for five minutes after your last touch or page turn, so a slow page does not dim.</li>
+  <li>If the page jumps a long way from where you were reading (the slider under the page, the contents list, a search), the place you left is kept. <b>Back to page N</b> appears above the controls, and the place stays under Contents &rsaquo; <b>Places</b>.</li>
+</ul>
+<h3>Listening</h3>
+<ul>
+  <li>Press Play. The word being spoken is highlighted and the pages turn by themselves.</li>
+  <li>Double-tap a word and the narrator jumps to it.</li>
+  <li>Read ahead, then press Play: the narrator starts from the top of the page you are on.</li>
+  <li>If you turn pages while it plays, the controls offer <b>Back to the narrator</b> and <b>Listen from this page</b>.</li>
+  <li>While the narrator plays with the book on screen, the screen stays on so you can read along, until 15 minutes pass without a touch. The text settings (the gear) can keep it on regardless.</li>
+  <li>Audio keeps playing with the screen off, and answers to the lock screen, the notification and headphone buttons.</li>
+</ul>
+
+<h2 id="car">Android Auto</h2>
+<p>BookSync has its own icon among the car's apps, with two tabs. <b>Books</b> lists every book that has audio; pick one and it resumes where you left off, including from the page you last read. <b>Chapters</b> lists the chapters of the book that is playing; pick one to start it. When you leave the car the book pauses; it does not carry on from the phone's speaker.</p>
+<p>Android Auto hides apps that did not come from the Play Store. Until the switch below is on, BookSync has no icon in the car: a book started on the phone still plays, but there is nothing to open. Switch it on once:</p>
+<ol>
+  <li>On the phone, open <b>Settings &rsaquo; Connected devices &rsaquo; Android Auto</b>. On some phones it is under Apps.</li>
+  <li>Scroll to the bottom and tap <b>Version</b>, then tap <b>Version and permission info</b> ten times. Accept the developer settings prompt.</li>
+  <li>Open the <b>&#8942;</b> menu, choose <b>Developer settings</b>, and tick <b>Unknown sources</b>.</li>
+  <li>Reconnect the phone to the car.</li>
+</ol>
+<p>If the icon is still missing after that, open Android Auto's settings on the phone, choose <b>Customize launcher</b>, and tick BookSync.</p>
+
+<h2 id="help">If something goes wrong</h2>
+<table>
+  <tr><th>The phone cannot connect to the PC</th><td>Check that both are on the same Wi-Fi (not a guest network), that the black BookSync window is open on the PC, and that Python was allowed through Windows Firewall on private networks. A VPN on either device can also block it. If the PC's address has changed, the new one is under <b>Phone app</b> on the library page.</td></tr>
+  <tr><th>start.bat says Python is missing</th><td>Install Python 3.12 from <a href="https://www.python.org/downloads/windows/">python.org</a>, tick "Add python.exe to PATH" on the installer's first screen, and run <code>start.bat</code> again.</td></tr>
+  <tr><th>Setup stopped half way</th><td>Run <code>start.bat</code> again. It starts the setup over.</td></tr>
+  <tr><th>Syncing stopped with an error</th><td>Close the black window and run <code>start.bat</code> again. It carries on from where it stopped.</td></tr>
+  <tr><th>Syncing is very slow</th><td>Without an NVIDIA graphics card the PC uses its processor, which is much slower. Leave it running. The book can be read and listened to in the meantime; only the link between text and audio is waiting.</td></tr>
+  <tr><th>"Port 8765" is in use</th><td>Another BookSync window is probably open already. Close one of them.</td></tr>
+  <tr><th>A new pairing code</th><td>Delete <code>library\pairing-code.txt</code> and start BookSync again.</td></tr>
+</table>
+
+<h2>Good to know</h2>
+<ul>
+  <li>Everything stays on your PC and your phone. There is no account and no cloud service.</li>
+  <li>The internet is used for three things: the first-run downloads, the speech model, and looking up titles, covers and series (Open Library and Wikidata, which are sent only a title and author). The last one has an off switch at the bottom of the phone's library.</li>
+  <li>Books imported on the PC are copied into the <code>library</code> folder here. Your original files are never changed or deleted.</li>
+  <li>Once the phone has all of a synced book's audio, the PC deletes its own copy of that audio and keeps only the small sync data.</li>
+  <li>To move BookSync to another PC, copy this whole folder except <code>.venv</code>, and run <code>start.bat</code> there.</li>
+  <li>To remove BookSync, delete this folder and uninstall the app from the phone.</li>
+</ul>
+
+</main>
+</body>
+</html>
