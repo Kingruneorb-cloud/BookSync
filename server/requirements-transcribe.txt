@@ -1,0 +1,2 @@
+# Extra packages for a BookSync server that transcribes by itself (install.sh --no-pc).
+faster-whisper>=1.1

@@ -1,0 +1,7 @@
+# For a BookSync server that does not transcribe itself (started with BOOKSYNC_TRANSCRIBE=pc):
+# the PC with the graphics card runs app/worker.py and needs requirements.txt instead.
+fastapi
+uvicorn[standard]
+python-multipart
+beautifulsoup4
+av

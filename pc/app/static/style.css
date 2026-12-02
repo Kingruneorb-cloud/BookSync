@@ -1,0 +1,91 @@
+:root {
+  --bg: #fbfaf7; --fg: #1d1c1a; --muted: #6d6a64; --card: #ffffff; --line: #e4e1da;
+  --accent: #2f6fdb; --hl: #ffe27a; --hl-fg: #1d1c1a; --spoken: inherit;
+  --font: 1.2rem;
+}
+[data-theme="sepia"] { --bg: #f4ecd8; --fg: #3b2f22; --muted: #7b6a55; --card: #fbf5e6; --line: #e2d5b8; --hl: #f5c96a; }
+[data-theme="dark"]  { --bg: #141518; --fg: #d9d7d2; --muted: #8b8a86; --card: #1d1f23; --line: #2d3036; --accent: #6ea0ff; --hl: #4a5d8a; --hl-fg: #fff; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .45em .9em; }
+button:hover { border-color: var(--muted); }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+button.icon { padding: .35em .6em; min-width: 2.4em; }
+button:disabled { opacity: .5; cursor: default; }
+select { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .35em .5em; }
+.hidden { display: none !important; }
+.view { height: 100%; }
+
+/* ---------- library ---------- */
+#library { max-width: 980px; margin: 0 auto; padding: 2rem 1.25rem 4rem; overflow: auto; }
+.lib-head h1 { margin: 0; font-size: 2rem; letter-spacing: -.02em; }
+.sub { color: var(--muted); margin: .3rem 0 1.5rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.25rem; margin-bottom: 1.5rem; }
+.card h2 { margin: 0 0 .8rem; font-size: 1.05rem; }
+.row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: .8rem; }
+.field { display: flex; flex-direction: column; gap: .3rem; min-width: 220px; flex: 1; }
+.field.grow { flex: 3; }
+.field span { font-weight: 600; font-size: .9rem; }
+.field small { font-weight: 400; color: var(--muted); }
+.field input[type=text] { border: 1px solid var(--line); border-radius: 8px; padding: .45em .6em; background: var(--bg); }
+.hint { color: var(--muted); font-size: .9rem; min-height: 1.2em; }
+
+#books { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.book { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .4rem; }
+.book h3 { margin: 0; font-size: 1.05rem; }
+.book .by { color: var(--muted); font-size: .9rem; }
+.book .facts { color: var(--muted); font-size: .85rem; }
+.book .msg { font-size: .85rem; }
+.book .actions { display: flex; gap: .5rem; margin-top: .4rem; }
+.book .actions .del { margin-left: auto; color: #b3261e; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); transition: width .5s; }
+.empty { color: var(--muted); text-align: center; padding: 2rem; grid-column: 1 / -1; }
+
+/* ---------- reader ---------- */
+#reader { display: flex; flex-direction: column; }
+.topbar { display: flex; align-items: center; gap: .75rem; padding: .5rem .9rem; border-bottom: 1px solid var(--line); background: var(--bg); }
+.book-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: .6rem; }
+.book-title strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip { font-size: .75rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: .1em .6em; white-space: nowrap; }
+#chapter-select { max-width: 32vw; }
+.settings { display: flex; gap: .35rem; }
+
+#scroller { flex: 1; overflow-y: auto; scroll-behavior: auto; }
+#text { max-width: 38em; margin: 0 auto; padding: 2.5rem 1.5rem 30vh;
+  font: var(--font)/1.7 "Literata", "Iowan Old Style", "Palatino Linotype", Georgia, serif; }
+#text p { margin: 0 0 .9em; text-align: justify; hyphens: auto; }
+#text h1, #text h2, #text h3 { line-height: 1.25; margin: 1.6em 0 .8em; text-align: center; }
+#text img { max-width: 100%; height: auto; display: block; margin: 1em auto; }
+#text blockquote { margin: 1em 1.5em; font-style: italic; }
+#text w { cursor: pointer; border-radius: 3px; transition: background-color .12s; }
+#text w:hover { box-shadow: 0 1px 0 var(--muted); }
+#text w.now { background: var(--hl); color: var(--hl-fg); box-shadow: 0 0 0 2px var(--hl); }
+#text w.pending { cursor: default; }
+#text.unsynced w { cursor: text; }
+.chapter-nav { max-width: 38em; margin: -28vh auto 30vh; padding: 0 1.5rem; display: flex; justify-content: space-between; }
+
+#toast { position: fixed; left: 50%; bottom: 7.5rem; transform: translateX(-50%); background: var(--fg); color: var(--bg);
+  padding: .55em 1em; border-radius: 10px; font-size: .9rem; box-shadow: 0 6px 20px rgba(0,0,0,.2); z-index: 10; max-width: 90vw; }
+
+.player { border-top: 1px solid var(--line); background: var(--card); padding: .55rem .9rem .7rem; position: relative; }
+.sync-actions { position: absolute; left: 0; right: 0; top: -3rem; display: flex; justify-content: center; gap: .6rem; pointer-events: none; }
+.pill { pointer-events: auto; border-radius: 999px; background: var(--accent); color: #fff; border: none; padding: .5em 1.1em; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.controls { display: flex; align-items: center; gap: .6rem; max-width: 980px; margin: 0 auto; }
+.play { width: 2.9rem; height: 2.9rem; border-radius: 50%; background: var(--accent); color: #fff; border: none; font-size: 1.1rem; padding: 0; }
+.time { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.2em; text-align: center; }
+#scrub { flex: 1; accent-color: var(--accent); }
+.follow { display: flex; align-items: center; gap: .3rem; font-size: .85rem; color: var(--muted); white-space: nowrap; }
+
+@media (max-width: 640px) {
+  #chapter-select { max-width: 40vw; }
+  .settings #font-down { display: none; }
+  .controls { gap: .35rem; }
+  .follow { display: none; }
+  #text { padding: 1.5rem 1.1rem 30vh; }
+}
+.pairing { margin-top: 1.5rem; }
+.pairing code { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: .1em .45em; font-size: 1rem; }

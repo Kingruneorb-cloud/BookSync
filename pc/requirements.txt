@@ -1,0 +1,8 @@
+faster-whisper>=1.1
+fastapi
+uvicorn[standard]
+python-multipart
+beautifulsoup4
+# GPU (NVIDIA) support for Whisper on Windows; harmless without a GPU
+nvidia-cublas-cu12
+nvidia-cudnn-cu12>=9,<10
