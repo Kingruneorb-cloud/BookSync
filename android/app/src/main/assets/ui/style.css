@@ -193,6 +193,14 @@ button.ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; str
 .timeline { display: flex; justify-content: space-between; color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
 input[type=range] { width: 100%; accent-color: var(--accent); margin: .3rem 0 .1rem; }
 .now-speed { display: flex; align-items: center; gap: .6rem; }
+/* the sleep timer: a moon, with the minutes left beside it while it runs. The picker lies over it, unseen. */
+.sleep { position: relative; flex: none; display: inline-flex; align-items: center; gap: .3em; min-width: 2.6em; min-height: 2.6em;
+  padding: 0 .35em; justify-content: center; color: var(--muted); }
+.sleep svg { width: 1.45em; height: 1.45em; fill: currentColor; }
+.sleep small { font-size: .78rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sleep small:empty { display: none; }
+.sleep.on { color: var(--accent); }
+.sleep select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; margin: 0; }
 
 /* collections, placeholders, details */
 .coll { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; margin: 1.3rem .1rem .5rem; }

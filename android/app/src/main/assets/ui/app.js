@@ -1829,9 +1829,35 @@ async function setNowWord(w, force = false) {
 }
 
 /** Mini player line + the Now playing sheet: chapter, time left in chapter and in the book. */
+/** Milliseconds of listening left on the sleep timer (the player counts them; 0 = off). */
+function sleepLeft() {
+  const s = P.s;
+  if (!s.sleep) return 0;
+  return Math.max(1, s.sleep - (s.playing ? Date.now() - s.at : 0));
+}
+function syncSleep() {
+  const left = sleepLeft(), mins = left ? Math.max(1, Math.ceil(left / 60000)) : 0;
+  for (const el of document.querySelectorAll(".sleep")) {
+    el.classList.toggle("on", !!left);
+    el.querySelector("small").textContent = left ? mins + " min" : "";
+    const sel = el.querySelector("select");
+    const off = left ? `Turn off (${mins} min left)` : "Sleep timer off";
+    if (sel.options[1].textContent !== off) sel.options[1].textContent = off;
+    if (sel.value !== "") sel.value = ""; // nothing ticked, so picking the same length again starts it afresh
+  }
+}
+document.querySelectorAll(".sleep select").forEach((sel) => (sel.onchange = () => {
+  const mins = +sel.value;
+  P.s.sleep = mins * 60000; // shown at once; the player's own count follows
+  Native.setSleep(mins);
+  syncSleep();
+  toast(mins ? `The narrator will pause after ${mins} minutes of listening.` : "Sleep timer off.", 4000);
+}));
+
 function updateAudioUI(force, t = P.time()) {
   const b = S.book; if (!b) return;
   if (!force && !S.chrome && !visible("now")) return; // none of it is on screen
+  syncSleep();
   const speed = P.mine() ? (P.s.speed || 1) : prefs.speed;
   const i = audioChapterAt(t), c = S.audioChapters[i] || { title: b.title, t0: 0, t1: b.duration };
   const chLeft = Math.max(0, c.t1 - t) / speed, bookLeft = Math.max(0, b.duration - t) / speed;

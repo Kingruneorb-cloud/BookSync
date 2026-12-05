@@ -240,6 +240,8 @@ sudo sh server/install.sh --with-pc   # a Windows PC does it from now on
   themselves. Double-tap a word and the narrator jumps to it. Read ahead, then press Play: the
   narrator starts from the top of the page you are on. If you turn pages while it plays, the page
   waits for the narrator and then follows again; **Back to the narrator** returns at once.
+- **Sleep timer.** Tap the moon at the right of the player controls and choose 15, 30, 45 or 60
+  minutes. The narrator pauses after that much listening, with the screen on or off.
 - **Android Auto.** BookSync has its own icon in the car, with your books and the chapters of the
   one that is playing. Android Auto hides apps from outside the Play Store until you allow them:
   on the phone open Settings › Connected devices › Android Auto, tap **Version** at the bottom,

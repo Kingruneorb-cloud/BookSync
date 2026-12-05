@@ -84,6 +84,47 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
+    // ---- sleep timer: pause after so much listening. Only time spent playing counts, so a
+    // pause in the middle does not use it up. It is kept here, not on the screen, so that it
+    // still works with the screen off.
+    private var sleepLeft = 0L    // milliseconds of listening still to go; 0 = no timer
+    private var sleepFrom = 0L    // when the present spell of playing began to count; 0 while paused
+    private val sleeper = Runnable {
+        sleepLeft = 0
+        sleepFrom = 0
+        if (player.playWhenReady) {
+            Log.i("BookSync", "pausing: the sleep timer ran out")
+            player.pause()
+        }
+    }
+
+    private fun sleepRemaining(): Long = when {
+        sleepLeft == 0L -> 0L
+        sleepFrom == 0L -> sleepLeft
+        else -> (sleepLeft - (android.os.SystemClock.elapsedRealtime() - sleepFrom)).coerceAtLeast(1)
+    }
+
+    private fun setSleepTimer(ms: Long) {
+        handler.removeCallbacks(sleeper)
+        sleepLeft = ms.coerceAtLeast(0)
+        sleepFrom = 0
+        if (sleepLeft > 0 && player.isPlaying) countSleep(true)
+    }
+
+    /** Start (the narrator plays) or hold (it stopped) the countdown. */
+    private fun countSleep(playing: Boolean) {
+        if (sleepLeft == 0L) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        handler.removeCallbacks(sleeper)
+        if (playing) {
+            sleepFrom = now
+            handler.postDelayed(sleeper, sleepLeft)
+        } else if (sleepFrom != 0L) {
+            sleepLeft = (sleepLeft - (now - sleepFrom)).coerceAtLeast(1)
+            sleepFrom = 0
+        }
+    }
+
     private fun pauseUnattended(why: String) {
         if (!player.playWhenReady) return
         Log.i("BookSync", "pausing: $why")
@@ -100,6 +141,7 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onCreate() {
         super.onCreate()
+        running = this
         // Exact seeking in MP3s (index the file instead of guessing from the bitrate):
         // the text sync needs "second 4,512" to be the same sound the PC transcribed.
         // The stock MP3 reader is swapped for one that also copes with a broken length tag.
@@ -126,6 +168,7 @@ class PlaybackService : MediaLibraryService() {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 handler.removeCallbacks(saver)
                 if (isPlaying) handler.postDelayed(saver, 10_000) else savePosition()
+                countSleep(isPlaying)
                 val now = android.os.SystemClock.elapsedRealtime()
                 if (!isPlaying) { stoppedAt = now; return }
                 // A new spell of listening (the first, or after ten minutes of silence): keep where it began.
@@ -174,6 +217,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        running = null
         savePosition()
         carType?.removeObserver(carWatch)
         audio.unregisterAudioDeviceCallback(outputWatch)
@@ -421,6 +465,17 @@ class PlaybackService : MediaLibraryService() {
             24 /* TYPE_BUILTIN_SPEAKER_SAFE */, 25 /* TYPE_REMOTE_SUBMIX */)
         const val BOOKS = "books"
         const val CHAPTERS = "chapters"
+
+        /** The service while it exists, for the app's own screen (same process, main thread). */
+        private var running: PlaybackService? = null
+        /** Pause after this many minutes of listening; 0 turns the timer off. False if there is no player yet. */
+        fun setSleep(minutes: Double): Boolean {
+            val s = running ?: return false
+            s.setSleepTimer((minutes * 60_000).toLong())
+            return true
+        }
+        /** Milliseconds of listening left on the sleep timer; 0 when it is off. */
+        fun sleepLeft(): Long = running?.sleepRemaining() ?: 0L
     }
 }
 

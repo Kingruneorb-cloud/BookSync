@@ -323,6 +323,7 @@ class MainActivity : Activity() {
             // the book was asked for but its chapters aren't in the player yet: "time" means nothing
             .put("loading", bookId != null && c.currentMediaItem?.mediaId?.contains('/') != true)
             .put("car", PlaybackService.inCar)
+            .put("sleep", PlaybackService.sleepLeft())
     }
 
     private fun sendToJs(event: String, data: JSONObject) = main.post {
@@ -573,6 +574,12 @@ class MainActivity : Activity() {
             if (wasPlaying) c.play()
         }
         @JavascriptInterface fun setSpeed(r: Double) = main.post { controller?.setPlaybackSpeed(r.toFloat()) }
+        /** Sleep timer: pause the narrator after this many minutes of listening (0 = off). */
+        @JavascriptInterface fun setSleep(minutes: Double) = main.post {
+            if (!PlaybackService.setSleep(minutes)) sendToJs("toast", JSONObject().put("text", "The player isn't ready yet. Try again in a moment."))
+            ticker.run()
+            sendToJs("player", JSONObject())
+        }
 
         // -------- screen
         /** The volume buttons turn pages (true) or do their usual job (false). */
