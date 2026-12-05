@@ -27,8 +27,10 @@ downloads, and it works with either setup.
 4. Tap **Install**.
 5. Google Play Protect may say it does not recognise the app. That is expected for an app from
    outside the Play Store. Choose **Install anyway**.
-6. Open BookSync. When it asks for **All files access**, turn it on. It needs this to find the
-   ebooks and audiobooks already on the phone.
+6. Open BookSync and tap **Files on this phone**, then **Open the setting**. Turn on the switch
+   Android shows (**Allow access to manage all files**) and go back. BookSync needs this to find
+   and play the ebooks and audiobooks already stored on the phone. If all your books will come
+   from your computer, you can skip this step.
 7. To connect it to your computer, open **Get from PC** and type in the address and pairing code
    that BookSync shows there (the guide in your computer's download says where).
 
