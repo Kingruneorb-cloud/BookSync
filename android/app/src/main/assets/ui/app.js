@@ -196,6 +196,7 @@ function applyPrefs() {
   $("#vol-page").checked = prefs.volPage;
   $("#diag-on").checked = !!prefs.diag;
   $("#keep-on").checked = !!prefs.keepOn;
+  $("#open-last").checked = prefs.openLast !== false;
   if (!prefs.diag) $("#diag").classList.add("hidden");
   $("#font-size").textContent = Math.round((prefs.font / 1.15) * 100) + "%";
   $("#theme").textContent = { light: "Light", sepia: "Sepia", dark: "Dark" }[prefs.theme] + " theme";
@@ -425,6 +426,7 @@ $("#books").onclick = (e) => {
 $("#lib-sort").onchange = (e) => { prefs.libSort = e.target.value; applyPrefs(); renderLibrary(); };
 $("#view-toggle").onclick = () => { prefs.libView = prefs.libView === "shelf" ? "list" : "shelf"; applyPrefs(); renderLibrary(); };
 $("#lib-filter").oninput = () => renderLibrary();
+$("#open-last").onchange = (e) => { prefs.openLast = e.target.checked; applyPrefs(); };
 $("#lookup-on").onchange = (e) => Native.setLookup(e.target.checked);
 $("#auto-sync").onchange = (e) => Native.setAutoSync(e.target.checked);
 $("#auto-fetch").onchange = (e) => Native.setAutoFetch(e.target.checked);
@@ -2162,5 +2164,18 @@ function savePosition(force, source) {
 document.addEventListener("visibilitychange", () => { if (document.hidden) savePosition(true); });
 
 // ---------------------------------------------------------------- boot
+/** The book to start on: the one in the player if it is playing, else the one read most recently.
+ * A book that was never opened does not count, however lately it was added. */
+function lastReadBook() {
+  P.poll();
+  const lib = JSON.parse(Native.library());
+  if (P.s.book && P.s.wants && lib.some((b) => b.id === P.s.book)) return P.s.book;
+  const read = lib.filter((b) => b.position && b.position.at > 0).sort((a, b) => b.position.at - a.position.at);
+  return read.length ? read[0].id : null;
+}
 renderLibrary();
-try { const link = Native.pendingLink(); if (link) followLink(JSON.parse(link)); } catch (e) {}
+try {
+  const link = Native.pendingLink();
+  if (link) followLink(JSON.parse(link));
+  else if (prefs.openLast !== false) { const id = lastReadBook(); if (id) openBook(id); }
+} catch (e) {}
