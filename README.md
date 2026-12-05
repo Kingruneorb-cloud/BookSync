@@ -18,6 +18,7 @@ the PC, including in the car.
 | `BookSync.apk` | The Android app |
 | `app/`, `requirements.txt` | The PC program and the list of packages it needs |
 | `sample/` | A two-minute test book: an ebook and its audio |
+| `LICENSE`, `THIRD-PARTY.md` | The MIT licence, and the software BookSync is built on |
 
 ## What you need
 
@@ -46,9 +47,10 @@ the PC, including in the car.
 1. Download the ZIP with the link at the top of this page.
 2. Unzip it somewhere it can stay, for example `Documents\BookSync`. Your library will be kept
    inside this folder.
-3. Double-click **`start.bat`**. The first run downloads about 1.5 GB of packages into the folder
-   and takes 5 to 15 minutes. Nothing is installed outside the folder. Later starts take a few
-   seconds.
+3. Double-click **`start.bat`**. Windows may warn that the file came from the internet: choose
+   **Run**, or **More info** and then **Run anyway**. The first run downloads about 1.5 GB of
+   packages into the folder and takes 5 to 15 minutes. Nothing is installed outside the folder.
+   Later starts take a few seconds.
 4. Windows asks whether Python may use the network. Allow it on **private** networks. The
    phone cannot reach the PC otherwise.
 5. Your browser opens BookSync's library page, `http://127.0.0.1:8765`. Leave the black window
@@ -59,12 +61,14 @@ the PC, including in the car.
 1. Copy `BookSync.apk` from the folder to the phone (USB cable, email or a cloud drive), or open
    this link in the phone's browser:
    <https://github.com/Kingruneorb-cloud/BookSync/raw/android-app/BookSync.apk>
-2. Open the file on the phone. Android asks once whether that app may install other apps. Allow
-   it, then tap **Install**.
+2. Open the file on the phone. Android asks once whether your browser or file manager may install
+   apps. Tap **Settings**, turn on **Allow from this source**, go back, and tap **Install**.
 3. Google Play Protect may say it does not recognise the app. That is expected for an app from
    outside the Play Store. Choose **Install anyway**.
-4. Open BookSync. When it asks for **All files access**, turn it on. It needs this to find the
-   ebooks and audiobooks already on the phone.
+4. Open BookSync and tap **Files on this phone**, then **Open the setting**. Turn on the switch
+   Android shows (**Allow access to manage all files**) and go back. BookSync needs this to find
+   and play the ebooks and audiobooks already stored on the phone. If all your books will come
+   from the PC, you can skip this step.
 
 ### 4. Connect the phone to the PC
 
@@ -78,11 +82,15 @@ This is done once. The phone remembers the PC.
 
 Try the test book first:
 
-1. On the PC's library page, under **Add a book**, pick `the-western-sea.epub` from the `sample`
-   folder as the ebook, and the `audio` folder next to it as the audiobook.
+1. On the PC's library page, find **Add a book**. Under **Ebook**, choose
+   `the-western-sea.epub` from the `sample` folder. Under **…or an audiobook folder**, choose the
+   `audio` folder next to it. If the browser asks whether to upload the folder's files, say yes.
 2. Click **Import**. The book appears at once and is synced in the background. The very first
-   book also downloads the speech model (1.6 GB with an NVIDIA card, about 0.5 GB without).
-3. When it says **Synced**, open **Get from PC** on the phone and download it.
+   book also downloads the speech model (1.6 GB with an NVIDIA card, about 0.5 GB without), so
+   allow a few minutes.
+3. When the book says **Synced**, open **Get from PC** on the phone and tap **Download to phone**
+   next to it.
+4. Open the book on the phone and press Play. The spoken word is highlighted as it goes.
 
 Add your real books the same way, or straight from the phone with **Add a book**: the phone sends
 a book that has both its ebook and its audio to the PC to be synced, and the result comes back by

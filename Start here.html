@@ -45,6 +45,7 @@
   <a href="#books">4. Add books</a>
   <a href="#use">Reading and listening</a>
   <a href="#car">Android Auto</a>
+  <a href="#update">Updating</a>
   <a href="#help">If something goes wrong</a>
 </nav>
 
@@ -62,18 +63,19 @@
 
 <h2 id="pc">1. Set up the PC</h2>
 <ol>
+  <li>Install Python: download the "Windows installer (64-bit)" for Python 3.12 from <a href="https://www.python.org/downloads/windows/">python.org</a> and run it. On its first screen tick <b>Add python.exe to PATH</b>, then click <b>Install Now</b>.</li>
   <li>Unzip this folder somewhere it can stay, for example <code>Documents\BookSync</code>. Your library is kept inside it.</li>
-  <li>Double-click <b>start.bat</b>. The first run downloads about 1.5 GB of packages into this folder and takes 5 to 15 minutes. Later starts take a few seconds.</li>
+  <li>Double-click <b>start.bat</b>. Windows may warn that the file came from the internet: choose <b>Run</b>, or <b>More info</b> and then <b>Run anyway</b>. The first run downloads about 1.5 GB of packages into this folder and takes 5 to 15 minutes. Nothing is installed outside this folder. Later starts take a few seconds.</li>
   <li>Windows asks whether Python may use the network. Allow it on <b>private</b> networks. The phone cannot reach the PC otherwise.</li>
   <li>Your browser opens the library page, <code>http://127.0.0.1:8765</code>. Leave the black window open while you use BookSync. Closing it stops BookSync.</li>
 </ol>
 
 <h2 id="phone">2. Install the app on the phone</h2>
 <ol>
-  <li>Copy <b>BookSync.apk</b> to the phone: by USB cable, or send it to yourself by email or a cloud drive.</li>
-  <li>Open it on the phone. Android asks once whether that app may install other apps. Allow it, then tap Install.</li>
+  <li>Copy <b>BookSync.apk</b> to the phone: by USB cable, or send it to yourself by email or a cloud drive. Or open this link in the phone's browser to download it there: <a href="https://github.com/Kingruneorb-cloud/BookSync/raw/android-app/BookSync.apk">https://github.com/Kingruneorb-cloud/BookSync/raw/android-app/BookSync.apk</a></li>
+  <li>Open the file on the phone. Android asks once whether your browser or file manager may install apps. Tap <b>Settings</b>, turn on <b>Allow from this source</b>, go back, and tap <b>Install</b>.</li>
   <li>Google Play Protect may say it does not recognise the app. That is expected for an app that did not come from the Play Store. Choose to install it anyway.</li>
-  <li>Open BookSync. When it asks for <b>All files access</b>, turn it on. It needs this to find the ebooks and audiobooks already on the phone.</li>
+  <li>Open BookSync and tap <b>Files on this phone</b>, then <b>Open the setting</b>. Turn on the switch Android shows (<b>Allow access to manage all files</b>) and go back. BookSync needs this to find and play the ebooks and audiobooks already stored on the phone. If all your books will come from the PC, you can skip this step.</li>
 </ol>
 
 <h2 id="connect">3. Connect the phone to the PC</h2>
@@ -88,9 +90,9 @@
 
 <h3>Files on the PC</h3>
 <ol>
-  <li>On the library page, under <b>Add a book</b>, pick the ebook, then the audiobook: one file, or a folder of tracks.</li>
+  <li>On the library page, find <b>Add a book</b>. Under <b>Ebook</b>, choose the ebook. Then choose the audiobook: under <b>Audiobook files</b> if it is one file or a few, or under <b>&hellip;or an audiobook folder</b> if it is a folder of tracks. If the browser asks whether to upload the folder's files, say yes.</li>
   <li>Click <b>Import</b>. The book appears at once and is synced in the background. The very first book also downloads the speech model (1.6 GB with an NVIDIA card, about 0.5 GB without).</li>
-  <li>On the phone, open <b>Get from PC</b> and tap <b>Download all</b>, or download one book.</li>
+  <li>On the phone, open <b>Get from PC</b> and tap <b>Download all</b>, or <b>Download to phone</b> next to one book.</li>
 </ol>
 
 <h3>Files on the phone</h3>
@@ -140,6 +142,12 @@
   <li>Reconnect the phone to the car.</li>
 </ol>
 <p>If the icon is still missing after that, open Android Auto's settings on the phone, choose <b>Customize launcher</b>, and tick BookSync.</p>
+
+<h2 id="update">Updating</h2>
+<ul>
+  <li><b>The app.</b> Install the newest <code>BookSync.apk</code> over the old one. Books, reading positions and settings are kept. The newest app is always at <a href="https://github.com/Kingruneorb-cloud/BookSync/raw/android-app/BookSync.apk">https://github.com/Kingruneorb-cloud/BookSync/raw/android-app/BookSync.apk</a></li>
+  <li><b>The PC program.</b> Download the newest ZIP from <a href="https://github.com/Kingruneorb-cloud/BookSync/tree/pc-android">github.com/Kingruneorb-cloud/BookSync</a>, close the black BookSync window, and copy the new <code>app</code> folder, <code>start.bat</code> and <code>requirements.txt</code> over the old ones. Keep your <code>library</code> and <code>.venv</code> folders.</li>
+</ul>
 
 <h2 id="help">If something goes wrong</h2>
 <table>

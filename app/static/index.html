@@ -17,7 +17,7 @@
 
   <form id="login" class="card hidden">
     <h2>Enter the pairing code</h2>
-    <p class="hint">You're opening BookSync from another device. The code is shown on the PC itself, at the bottom of http://127.0.0.1:8765 (or in <code>library\pairing-code.txt</code>).</p>
+    <p class="hint">You're opening BookSync from another device. The code is shown at the bottom of this page on the computer that runs BookSync, and is kept in <code>pairing-code.txt</code> in its <code>library</code> folder.</p>
     <div class="row">
       <label class="field grow"><span>Pairing code</span>
         <input type="text" name="code" autocapitalize="characters" autocomplete="off" placeholder="ABCD2345"></label>
@@ -56,7 +56,7 @@
 
   <div id="pairing" class="card pairing hidden">
     <h2>Phone app</h2>
-    <p>In BookSync on your phone, tap <b>Get books from PC</b> and enter:</p>
+    <p>In BookSync on your phone, tap <b>Get from PC</b> and enter:</p>
     <p>Address: <code id="pair-url"></code> &nbsp; Pairing code: <code id="pair-code"></code></p>
     <p class="hint">Phone and PC must be on the same Wi-Fi. If the phone can't connect, allow Python through Windows Firewall on private networks.</p>
   </div>
