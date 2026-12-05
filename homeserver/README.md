@@ -29,6 +29,7 @@ The Android app is the same file in both.
 | `pc/` | The Windows PC (setup B only) | The transcribing helper and its launcher, `start-worker.bat` |
 | `BookSync.apk` | The Android phone | The app |
 | `sample/` | Anywhere | A two-minute test book: an ebook and its audio |
+| `LICENSE`, `THIRD-PARTY.md` | | The MIT licence, and the software BookSync is built on |
 
 ## What you need
 
@@ -84,7 +85,7 @@ Do this on the Linux machine, in a terminal (or over SSH).
    ```
 
 4. It asks one question: which machine should transcribe. Type `2` for setup A (this server), or
-   `1` for setup B (a Windows PC), and press Enter.
+   `1` for setup B (a Windows PC), and press Enter. Enter alone means `1`.
 
    To skip the question, name the setup on the command line instead:
    `sudo sh server/install.sh --no-pc` for A, or `sudo sh server/install.sh --with-pc` for B.
@@ -126,8 +127,10 @@ machine is changed.
 2. **Get the `pc` folder.** Download
    [this package as a ZIP](https://github.com/Kingruneorb-cloud/BookSync/archive/refs/heads/linux-pc-android.zip),
    unzip it, and move the `pc` folder somewhere it can stay, for example `Documents\BookSync`.
-3. **Tell it where the server is.** Double-click **`start-worker.bat`** in that folder. The first
-   time, it opens a file called `worker.json` in Notepad. Replace the example address and code
+3. **Tell it where the server is.** Double-click **`start-worker.bat`** in that folder. Windows
+   may warn that the file came from the internet: choose **Run**, or **More info** and then
+   **Run anyway**. The first time, it opens a file called `worker.json` in Notepad. Replace the
+   example address and code
    with the two things the server printed in Part 1, so that it looks like this:
 
    ```json
@@ -154,11 +157,13 @@ nothing to do for five minutes, the helper gives the graphics card's memory back
    <https://github.com/Kingruneorb-cloud/BookSync/raw/android-app/BookSync.apk>
    (or copy `BookSync.apk` from this download to the phone).
 2. Open the downloaded file. Android asks once whether your browser or file manager may install
-   apps. Allow it, then tap **Install**.
+   apps. Tap **Settings**, turn on **Allow from this source**, go back, and tap **Install**.
 3. Google Play Protect may say it does not recognise the app. That is expected for an app from
    outside the Play Store. Choose **Install anyway**.
-4. Open BookSync. When it asks for **All files access**, turn it on. It needs this to find the
-   ebooks and audiobooks already on the phone.
+4. Open BookSync and tap **Files on this phone**, then **Open the setting**. Turn on the switch
+   Android shows (**Allow access to manage all files**) and go back. BookSync needs this to find
+   and play the ebooks and audiobooks already stored on the phone. If all your books will come
+   from the server, you can skip this step.
 5. Open **Get from PC**, type in the server's address and pairing code from Part 1, and tap
    **Connect**. This is done once; the phone remembers the server.
 
@@ -166,14 +171,21 @@ nothing to do for five minutes, the helper gives the graphics card's memory back
 
 Try the test book first, to see the whole chain work:
 
-1. On any computer at home, open the server's address in a browser and enter the pairing code.
-2. Under **Add a book**, pick `the-western-sea.epub` from this download's `sample` folder as the
-   ebook, and the `audio` folder next to it as the audiobook. Click **Import**.
-3. The book appears at once and says it is being transcribed. With setup A the server starts
-   straight away. With setup B it starts when the PC's helper is running. The very first book also
-   downloads the speech model (about 0.5 GB on a processor, 1.6 GB on a graphics card), so allow a
-   few minutes.
-4. When it says **Synced**, open **Get from PC** on the phone and download the book.
+1. The test book has to be on the computer whose browser you use, not on the server. On any
+   computer at home, download
+   [this package as a ZIP](https://github.com/Kingruneorb-cloud/BookSync/archive/refs/heads/linux-pc-android.zip)
+   and unzip it; the `sample` folder is inside. (Skip this if you already did it in Part 2.)
+2. On that computer, open the server's address in a browser and enter the pairing code.
+3. Find **Add a book**. Under **Ebook**, choose `the-western-sea.epub` from the `sample` folder.
+   Under **…or an audiobook folder**, choose the `audio` folder next to it. If the browser asks
+   whether to upload the folder's files, say yes. Click **Import**.
+4. The book appears at once and says it is waiting or being transcribed. With setup A the server
+   starts straight away. With setup B it starts when the PC's helper is running. The very first
+   book also downloads the speech model (about 0.5 GB on a processor, 1.6 GB on a graphics card),
+   so allow a few minutes.
+5. When the book says **Synced**, open **Get from PC** on the phone and tap **Download to phone**
+   next to it.
+6. Open the book on the phone and press Play. The spoken word is highlighted as it goes.
 
 Your real books can be added in three ways:
 
@@ -224,7 +236,8 @@ sudo sh server/install.sh --with-pc   # a Windows PC does it from now on
   where you were, the place you left is kept under Contents › Places.
 - **Listening.** Press Play. The word being spoken is highlighted and the pages turn by
   themselves. Double-tap a word and the narrator jumps to it. Read ahead, then press Play: the
-  narrator starts from the top of the page you are on.
+  narrator starts from the top of the page you are on. If you turn pages while it plays, the page
+  waits for the narrator and then follows again; **Back to the narrator** returns at once.
 - **Android Auto.** BookSync has its own icon in the car, with your books and the chapters of the
   one that is playing. Android Auto hides apps from outside the Play Store until you allow them:
   on the phone open Settings › Connected devices › Android Auto, tap **Version** at the bottom,

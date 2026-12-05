@@ -55,8 +55,8 @@ Each download's own page has the full steps. This is what they come to.
 
    It asks whether the server should do the listening itself or leave it to a Windows PC, and
    ends by printing the server's address and pairing code.
-2. Only if you chose the PC: install Python 3.12 there, and run `start-worker.bat` from the
-   download's `pc` folder.
+2. Only if you chose the PC: install Python 3.12 there, run `start-worker.bat` from the
+   download's `pc` folder, and type the server's address and pairing code into the file it opens.
 3. Install `BookSync.apk` on the phone.
 4. In the app, open **Get from PC** and type in the server's address and pairing code.
 
@@ -80,8 +80,8 @@ connections it makes:
 - **Phone to your own computer**, over your home network, when you fetch or sync a book. It uses
   the address and pairing code you typed in.
 - **Open Library and Wikidata**, from the phone, to find covers, titles and series. Only a book's
-  title and author are sent. Switch it off in the app's settings with "Look up titles, covers and
-  series online".
+  title and author are sent. Switch it off at the bottom of the app's library screen: untick
+  "Look up titles, covers and series online".
 - **Hugging Face**, from the computer that transcribes, once, to download the speech model.
 - **The Python Package Index**, from the computer, on first run, to install the packages it needs.
 
