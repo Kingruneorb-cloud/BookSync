@@ -66,7 +66,7 @@ class Downloader(private val ctx: Context, private val emit: (String, JSONObject
 
     private fun base(): String {
         var b = server
-        if (b.isEmpty()) throw IOException("Connect to your PC first (Get books from PC).")
+        if (b.isEmpty()) throw IOException("Connect to your PC first (Get from PC).")
         if (!b.startsWith("http")) b = "http://$b"
         if (!Regex(":\\d+$").containsMatchIn(b.substringAfter("://"))) b += ":8765"
         return b
