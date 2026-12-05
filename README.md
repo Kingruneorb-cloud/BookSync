@@ -3,7 +3,7 @@
 Read an ebook and listen to its audiobook as one book. The text follows the narrator, and the
 narrator picks up from wherever you stopped reading.
 
-Version 1.6.4. An always-on Linux machine keeps your library and talks to the phone.
+Version 1.6.5. An always-on Linux machine keeps your library and talks to the phone.
 
 Before a book's text and audio can be linked, a computer has to listen to the audiobook once and
 work out when every word is spoken ("transcribing"). You choose which machine does that:
@@ -231,6 +231,8 @@ sudo sh server/install.sh --with-pc   # a Windows PC does it from now on
 
 ## Using the app
 
+- **Starting.** BookSync opens on the book you were last reading. Go back to see the shelf. A
+  tick box at the bottom of the library turns this off.
 - **Reading.** Tap the left or right side of the page, or swipe. Tap the middle for the controls:
   contents, search, text size, the page slider and the player. If the page jumps a long way from
   where you were, the place you left is kept under Contents › Places.
