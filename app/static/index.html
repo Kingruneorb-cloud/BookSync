@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BookSync</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================== LIBRARY ============================== -->
+<section id="library" class="view">
+  <header class="lib-head">
+    <h1>BookSync</h1>
+    <p class="sub">Read and listen to the same book. Whisper transcribes the audiobook once; after that, text and audio follow each other.</p>
+  </header>
+
+  <form id="login" class="card hidden">
+    <h2>Enter the pairing code</h2>
+    <p class="hint">You're opening BookSync from another device. The code is shown on the PC itself, at the bottom of http://127.0.0.1:8765 (or in <code>library\pairing-code.txt</code>).</p>
+    <div class="row">
+      <label class="field grow"><span>Pairing code</span>
+        <input type="text" name="code" autocapitalize="characters" autocomplete="off" placeholder="ABCD2345"></label>
+      <button type="submit" class="primary">Unlock</button>
+    </div>
+    <div id="login-status" class="hint"></div>
+  </form>
+
+  <form id="import" class="card">
+    <h2>Add a book</h2>
+    <div class="row">
+      <label class="field">
+        <span>Ebook <small>(.epub or .txt, DRM-free)</small></span>
+        <input type="file" name="ebook" accept=".epub,.txt" required>
+      </label>
+      <label class="field">
+        <span>Audiobook files <small>(one file or many, in order)</small></span>
+        <input type="file" name="audio" accept=".mp3,.m4a,.m4b,.aac,.ogg,.opus,.flac,.wav,.mp4" multiple>
+      </label>
+      <label class="field">
+        <span>…or an audiobook folder</span>
+        <input type="file" name="audiodir" webkitdirectory>
+      </label>
+    </div>
+    <div class="row">
+      <label class="field grow">
+        <span>Title <small>(optional, taken from the ebook)</small></span>
+        <input type="text" name="title" placeholder="">
+      </label>
+      <button type="submit" class="primary">Import</button>
+    </div>
+    <div id="upload-status" class="hint"></div>
+  </form>
+
+  <div id="books"></div>
+
+  <div id="pairing" class="card pairing hidden">
+    <h2>Phone app</h2>
+    <p>In BookSync on your phone, tap <b>Get books from PC</b> and enter:</p>
+    <p>Address: <code id="pair-url"></code> &nbsp; Pairing code: <code id="pair-code"></code></p>
+    <p class="hint">Phone and PC must be on the same Wi-Fi. If the phone can't connect, allow Python through Windows Firewall on private networks.</p>
+  </div>
+</section>
+
+<!-- ============================== READER =============================== -->
+<section id="reader" class="view hidden">
+  <header class="topbar">
+    <button id="back" class="icon" title="Library">&larr;</button>
+    <div class="book-title"><strong id="r-title"></strong><span id="r-status" class="chip"></span></div>
+    <select id="chapter-select" title="Chapter"></select>
+    <div class="settings">
+      <button id="font-down" class="icon" title="Smaller text">A&minus;</button>
+      <button id="font-up" class="icon" title="Larger text">A+</button>
+      <button id="theme" class="icon" title="Theme">&#9680;</button>
+    </div>
+  </header>
+
+  <main id="scroller">
+    <article id="text"></article>
+    <nav class="chapter-nav">
+      <button id="prev-ch">&larr; Previous chapter</button>
+      <button id="next-ch">Next chapter &rarr;</button>
+    </nav>
+  </main>
+
+  <div id="toast" class="hidden"></div>
+
+  <footer class="player">
+    <div class="sync-actions">
+      <button id="go-audio" class="pill hidden" title="Scroll the text to what is being read aloud">&#8615; Back to the narrator</button>
+      <button id="listen-here" class="pill hidden" title="Start the audio from the top of the page you are reading">&#9654; Listen from here</button>
+    </div>
+    <div class="controls">
+      <button id="rew" class="icon" title="Back 15 s (&larr;)">&#8634;15</button>
+      <button id="play" class="play" title="Play / pause (space)">&#9654;</button>
+      <button id="fwd" class="icon" title="Forward 30 s (&rarr;)">30&#8635;</button>
+      <span id="time" class="time">0:00</span>
+      <input id="scrub" type="range" min="0" max="1000" value="0" step="1">
+      <span id="total" class="time">0:00</span>
+      <select id="speed" title="Speed">
+        <option>0.75</option><option>0.9</option><option selected>1</option><option>1.1</option>
+        <option>1.25</option><option>1.5</option><option>1.75</option><option>2</option><option>2.5</option>
+      </select>
+      <label class="follow" title="Keep the text scrolled to the narrator"><input type="checkbox" id="follow" checked> Follow</label>
+    </div>
+  </footer>
+  <audio id="audio" preload="auto"></audio>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>

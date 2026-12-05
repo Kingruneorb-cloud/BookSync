@@ -1,0 +1,12 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- open book: the left page is text, the right page is the same words as sound -->
+    <path android:fillColor="#FFFFFF" android:pathData="M26,36 C34,33 45,34 53,38 L53,72 C45,68 34,67 26,70 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M82,36 C74,33 63,34 55,38 L55,72 C63,68 74,67 82,70 Z"/>
+    <!-- lines of text -->
+    <path android:strokeColor="#2F6FDB" android:strokeWidth="2.4" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M31.5,43.5 L47.5,45.5 M31.5,49.5 L47.5,51.5 M31.5,55.5 L47.5,57.5 M31.5,61.5 L41.5,62.8"/>
+    <!-- sound bars -->
+    <path android:strokeColor="#2F6FDB" android:strokeWidth="2.8" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M60.5,51 L60.5,58 M65,46 L65,63 M69.5,42.5 L69.5,66.5 M74,47.5 L74,61.5 M78.5,51.5 L78.5,57.5"/>
+</vector>

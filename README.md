@@ -66,3 +66,58 @@ Each download's own page has the full steps. This is what they come to.
 You bring your own: ebooks as EPUB or TXT, audiobooks as m4b, m4a, mp3, aac, ogg, opus, flac or
 wav, without copy protection. Everything stays on your own devices. There is no account and no
 cloud service.
+
+## Privacy
+
+BookSync has no accounts, no ads, no analytics and no tracking, and nothing in it asks for money.
+Your books, your reading position and your highlights stay on your own devices. These are all the
+connections it makes:
+
+- **Phone to your own computer**, over your home network, when you fetch or sync a book. It uses
+  the address and pairing code you typed in.
+- **Open Library and Wikidata**, from the phone, to find covers, titles and series. Only a book's
+  title and author are sent. Switch it off in the app's settings with "Look up titles, covers and
+  series online".
+- **Hugging Face**, from the computer that transcribes, once, to download the speech model.
+- **The Python Package Index**, from the computer, on first run, to install the packages it needs.
+
+The app asks Android for these permissions:
+
+| Permission | Why |
+| --- | --- |
+| All files access | To find the ebooks and audiobook folders already on the phone, and play audio from where it is. Optional: without it you can still get books from your computer. |
+| Network | To reach your computer, and for the lookups above. |
+| Notifications, foreground service, wake lock | The player notification, and playing on with the screen off. |
+
+## Source code
+
+This branch, `main`, holds the source of everything in the downloads.
+
+| Folder | What it is |
+| --- | --- |
+| `android/` | The Android app: Kotlin, with the reading screen in `app/src/main/assets/ui/` (HTML, CSS, JavaScript). |
+| `app/` | The program for the computer: Python (FastAPI), with its web page in `app/static/`. `worker.py` is the helper PC's part. |
+| `homeserver/` | Installer, service file and guide of the Linux server download. |
+| `standalone/` | Launcher and guide of the PC download. |
+| `sample/`, `tests/` | A short test book, the script that makes it, and tests. |
+| `make-standalone.py`, `make-homeserver.py` | Build the two downloads from the above. |
+
+**Building the app:** install JDK 17 and the Android SDK (platform 35), then open the `android`
+folder in Android Studio, or run this in it with Gradle 8.11 or newer:
+
+```sh
+gradle assembleDebug
+```
+
+The app is then at `android/app/build/outputs/apk/debug/app-debug.apk`. A build of your own is
+signed with your own key, so uninstall the downloaded app before installing it.
+
+**Running the computer's part from source:** on Windows, install Python 3.12 and run `start.bat`.
+
+**Building the downloads:** copy the app you built into this folder as `BookSync.apk`, then run
+`python make-standalone.py` and `python make-homeserver.py`. The packages appear in `dist/`.
+
+## Licence
+
+BookSync is free and open-source software under the [MIT License](LICENSE). The software it is
+built on is listed in [THIRD-PARTY.md](THIRD-PARTY.md).

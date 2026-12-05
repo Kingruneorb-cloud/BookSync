@@ -1,0 +1,12 @@
+# made by running or building, or private to one installation
+.venv/
+__pycache__/
+library/
+dist/
+worker-tmp/
+worker.json
+BookSync.apk
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/app/build/

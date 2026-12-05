@@ -1,0 +1,4 @@
+# NVIDIA libraries for transcribing on a graphics card. install.sh adds these by itself when the
+# server transcribes (--no-pc) and nvidia-smi shows a working card.
+nvidia-cublas-cu12
+nvidia-cudnn-cu12>=9,<10
