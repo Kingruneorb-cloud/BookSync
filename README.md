@@ -3,7 +3,7 @@
 Read an ebook and listen to its audiobook as one book. The text follows the narrator, and the
 narrator picks up from wherever you stopped reading.
 
-Version 1.6.5. A Windows PC and an Android phone are all it uses. The PC keeps your library
+Version 1.6.6. A Windows PC and an Android phone are all it uses. The PC keeps your library
 and links each book's text to its audio; the phone then holds the finished book and works without
 the PC, including in the car.
 
