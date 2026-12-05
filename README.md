@@ -18,6 +18,10 @@ Each download is its own branch. Pick the one that matches what you have.
 
 The Android app is the same file in all three. It works with either setup.
 
+BookSync is open source. The code is on this page's branch:
+**[download the source as a ZIP](https://github.com/Kingruneorb-cloud/BookSync/archive/refs/heads/main.zip)**,
+or see [Source code](#source-code) below.
+
 ## How it works
 
 A computer listens to each audiobook once and works out when every word is spoken. After that the
