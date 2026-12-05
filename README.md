@@ -3,7 +3,7 @@
 Read an ebook and listen to its audiobook as one book. The text follows the narrator, and the
 narrator picks up from wherever you stopped reading.
 
-Version 1.6.5. An always-on Linux machine keeps your library and talks to the phone.
+Version 1.6.6. An always-on Linux machine keeps your library and talks to the phone.
 
 Before a book's text and audio can be linked, a computer has to listen to the audiobook once and
 work out when every word is spoken ("transcribing"). You choose which machine does that:
@@ -240,6 +240,8 @@ sudo sh server/install.sh --with-pc   # a Windows PC does it from now on
   themselves. Double-tap a word and the narrator jumps to it. Read ahead, then press Play: the
   narrator starts from the top of the page you are on. If you turn pages while it plays, the page
   waits for the narrator and then follows again; **Back to the narrator** returns at once.
+- **Sleep timer.** Tap the moon at the right of the player controls and choose 15, 30, 45 or 60
+  minutes. The narrator pauses after that much listening, with the screen on or off.
 - **Android Auto.** BookSync has its own icon in the car, with your books and the chapters of the
   one that is playing. Android Auto hides apps from outside the Play Store until you allow them:
   on the phone open Settings › Connected devices › Android Auto, tap **Version** at the bottom,
