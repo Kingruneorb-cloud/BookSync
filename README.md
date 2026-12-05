@@ -3,7 +3,7 @@
 Read an ebook and listen to its audiobook as one book. The text follows the narrator, and the
 narrator picks up from wherever you stopped reading.
 
-Version 1.6.2. An always-on Linux machine keeps your library and talks to the phone.
+Version 1.6.3. An always-on Linux machine keeps your library and talks to the phone.
 
 Before a book's text and audio can be linked, a computer has to listen to the audiobook once and
 work out when every word is spoken ("transcribing"). You choose which machine does that:
