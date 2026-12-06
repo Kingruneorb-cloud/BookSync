@@ -1,6 +1,6 @@
 # BookSync: the Android app
 
-Version 1.6.6.
+Version 1.6.7.
 
 **[Download BookSync.apk](https://github.com/Kingruneorb-cloud/BookSync/raw/android-app/BookSync.apk)**
 
@@ -40,6 +40,15 @@ The exact wording of Android's prompts differs a little between phone makers.
 
 Do steps 1, 2 and 4 again with the newer file and tap **Update**. Installing over an older
 version keeps your books, reading positions and settings.
+
+From version 1.6.7 the app also updates itself from your own computer. The BookSync program
+there hands out the `BookSync.apk` in its folder; when that is newer than the app on the phone,
+the phone fetches it the next time it reaches the computer. The first time, the shelf shows
+**Update now**: tap it, and Android asks once to let BookSync install it (**Settings**, **Allow
+from this source**, then **Update**). From then on a newer version installs by itself when you
+leave the app and nothing is playing; on Android 11 and older, tap **Update now** each time. So
+updating the program on the computer updates the phone as well. To switch this off, untick
+**Keep this app up to date** at the bottom of the app's library screen.
 
 ## Checking the download
 
