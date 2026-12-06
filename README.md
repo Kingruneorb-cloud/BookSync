@@ -3,7 +3,7 @@
 Read an ebook and listen to its audiobook as one book. The text follows the narrator, and the
 narrator picks up from wherever you stopped reading.
 
-Version 1.6.6. An always-on Linux machine keeps your library and talks to the phone.
+Version 1.6.7. An always-on Linux machine keeps your library and talks to the phone.
 
 Before a book's text and audio can be linked, a computer has to listen to the audiobook once and
 work out when every word is spoken ("transcribing"). You choose which machine does that:
@@ -250,8 +250,16 @@ sudo sh server/install.sh --with-pc   # a Windows PC does it from now on
 
 ## Updating
 
-- **The app.** Download the newest `BookSync.apk` (the link in Part 3 always has it) and install
-  it over the old one. Books and reading positions are kept.
+- **The app, by itself (from version 1.6.7).** The server hands the `BookSync.apk` that came in
+  its download to the phone. When that file is newer than the app on the phone, the phone fetches
+  it the next time it reaches the server. The first time, the shelf shows **Update now**: tap it,
+  and Android asks once to let BookSync install it (**Settings**, **Allow from this source**, then
+  **Update**); open BookSync again afterwards. From then on a newer version installs by itself
+  when you leave the app and nothing is playing. On Android 11 and older, tap **Update now** each
+  time. So updating the server, below, updates the phone too. To switch this off, untick
+  **Keep this app up to date** at the bottom of the app's library screen.
+- **The app, by hand.** Download the newest `BookSync.apk` (the link in Part 3 always has it) and
+  install it over the old one. Books and reading positions are kept.
 - **The server.** Delete the `BookSync` folder you fetched in Part 1 (`rm -rf BookSync`; this is
   only the download, not your library), then repeat steps 2 and 3 of Part 1. The script keeps
   your setup (A or B), the library, the pairing code and your settings.

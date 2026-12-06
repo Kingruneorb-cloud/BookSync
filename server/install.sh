@@ -64,6 +64,8 @@ mkdir -p "$DEST/library"
 rm -rf "$DEST/app"
 cp -r "$SRC/app" "$DEST/app"
 cp "$SRC"/requirements-*.txt "$DEST/"
+# the phone app that came in the same download: phones update themselves from it
+if [ -f "$SRC/../BookSync.apk" ]; then cp "$SRC/../BookSync.apk" "$DEST/BookSync.apk"; fi
 
 # Your settings: made once, and only the line that says who transcribes is ever changed.
 [ -f "$SETTINGS" ] || cp "$SRC/booksync.env" "$SETTINGS"
