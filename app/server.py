@@ -9,6 +9,7 @@ import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+import hashlib
 import io
 import os
 import secrets
@@ -281,6 +282,45 @@ def pairing(request: Request):
         raise HTTPException(403)
     port = request.url.port or 8765
     return {"code": PAIRING_CODE, "urls": [f"http://{ip}:{port}" for ip in _lan_addresses()]}
+
+
+# ----------------------------------------------------------------------------- the phone app
+# The BookSync.apk lying beside the program is handed to phones, which update themselves from it
+# when it is newer than what they run. To update the phones, put a newer BookSync.apk there.
+APK = ROOT / "BookSync.apk"
+_apk_seen: dict = {}
+
+
+def _apk_info() -> dict | None:
+    try:
+        st = APK.stat()
+    except OSError:
+        return None
+    key = (st.st_mtime_ns, st.st_size)
+    if _apk_seen.get("key") != key:  # read it once, and again only when the file has changed
+        h = hashlib.sha256()
+        with APK.open("rb") as f:
+            for block in iter(lambda: f.read(1 << 20), b""):
+                h.update(block)
+        _apk_seen.update(key=key, info={"size": st.st_size, "sha256": h.hexdigest()})
+    return _apk_seen["info"]
+
+
+@app.get("/api/app")
+def phone_app():
+    """Which phone app this computer holds: its size and checksum. The phone decides whether it is newer."""
+    info = _apk_info()
+    if not info:
+        raise HTTPException(404, "There is no BookSync.apk beside the program")
+    return info
+
+
+@app.get("/api/app/apk")
+def phone_app_file():
+    if not APK.is_file():
+        raise HTTPException(404, "There is no BookSync.apk beside the program")
+    return FileResponse(APK, media_type="application/vnd.android.package-archive", filename="BookSync.apk",
+                        headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/books/{book_id}/bundle")

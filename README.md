@@ -3,7 +3,7 @@
 Read an ebook and listen to its audiobook as one book. The text follows the narrator, and the
 narrator picks up from wherever you stopped reading.
 
-Version 1.6.6. A Windows PC and an Android phone are all it uses. The PC keeps your library
+Version 1.6.7. A Windows PC and an Android phone are all it uses. The PC keeps your library
 and links each book's text to its audio; the phone then holds the finished book and works without
 the PC, including in the car.
 
@@ -103,10 +103,13 @@ wrong.
 
 ## Updating
 
-- **The app.** Install the newest `BookSync.apk` over the old one. Books and reading positions
-  are kept.
-- **The PC program.** Download the ZIP again and copy its `app` folder, `start.bat` and
-  `requirements.txt` over the old ones. Keep your `library` and `.venv` folders.
+- **The PC program.** Download the ZIP again and copy its `app` folder, `start.bat`,
+  `requirements.txt` and `BookSync.apk` over the old ones. Keep your `library` and `.venv` folders.
+- **The app.** From version 1.6.7 it updates itself: the PC hands it the `BookSync.apk` in its
+  folder. The first time, the shelf shows **Update now** and Android asks once to let BookSync
+  install it; after that a newer one installs by itself when you leave the app and nothing is
+  playing. By hand: install the newest `BookSync.apk` over the old one. Books and reading
+  positions are kept either way.
 
 ## Other downloads
 
