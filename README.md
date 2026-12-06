@@ -78,7 +78,9 @@ Your books, your reading position and your highlights stay on your own devices. 
 connections it makes:
 
 - **Phone to your own computer**, over your home network, when you fetch or sync a book. It uses
-  the address and pairing code you typed in.
+  the address and pairing code you typed in. Over the same connection the app can update itself
+  from the `BookSync.apk` in your computer's BookSync folder; it never fetches an update from the
+  internet, and it can be switched off at the bottom of the app's library screen.
 - **Open Library and Wikidata**, from the phone, to find covers, titles and series. Only a book's
   title and author are sent. Switch it off at the bottom of the app's library screen: untick
   "Look up titles, covers and series online".
@@ -92,6 +94,7 @@ The app asks Android for these permissions:
 | All files access | To find the ebooks and audiobook folders already on the phone, and play audio from where it is. Optional: without it you can still get books from your computer. |
 | Network | To reach your computer, and for the lookups above. |
 | Notifications, foreground service, wake lock | The player notification, and playing on with the screen off. |
+| Install apps | Only to update BookSync itself from the `BookSync.apk` on your own computer. Android accepts the file only if it was signed with the same key as the app you installed. Optional: untick "Keep this app up to date" in the app. |
 
 ## Source code
 

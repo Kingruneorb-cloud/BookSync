@@ -474,6 +474,8 @@ class PlaybackService : MediaLibraryService() {
             s.setSleepTimer((minutes * 60_000).toLong())
             return true
         }
+        /** Something is playing, or the car is connected: not the moment to restart the app. Main thread. */
+        fun busy(): Boolean = inCar || running?.player?.playWhenReady == true
         /** Milliseconds of listening left on the sleep timer; 0 when it is off. */
         fun sleepLeft(): Long = running?.sleepRemaining() ?: 0L
     }

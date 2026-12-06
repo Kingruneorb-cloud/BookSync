@@ -155,10 +155,11 @@ window.onNative = (ev, data) => {
   else if (ev === "scanning") onScanning(data);
   else if (ev === "matched") onMatched(data);
   else if (ev === "remote") renderRemote(data);
+  else if (ev === "update") onUpdate(data);
   else if (ev === "scan") renderScan(data);
   else if (ev === "library") { renderLibrary(); if (visible("add")) drawLookup(); }
   else if (ev === "player") { P.poll(); if (S.book) tick(); }
-  else if (ev === "resume") { onResume(); if (S.book && visible("reader")) Native.immersive(S.chrome ? 1 : 2); }
+  else if (ev === "resume") { onResume(); drawUpdate(); if (S.book && visible("reader")) Native.immersive(S.chrome ? 1 : 2); }
   else if (ev === "insets") applyInsets(data);
   else if (ev === "pagekey") { lastTouchedAt = Date.now(); if (S.book && !S.noText && visible("reader") && !SHEETS.some(visible)) { if (S.chrome) setChrome(false); turnPage(data.dir); } }
   else if (ev === "link") followLink(data);
@@ -379,6 +380,7 @@ function renderLibrary() {
   $("#auto-epubs").checked = Native.autoEpubs();
   $("#auto-sync").checked = Native.autoSync();
   try { $("#auto-fetch").checked = Native.autoFetch(); } catch (e) {}
+  drawUpdate();
   if ($("#lib-sort").value !== prefs.libSort) sortChoices($("#lib-sort"), prefs.libSort);
   $("#view-toggle").textContent = prefs.libView === "shelf" ? "List" : "Shelf";
   const q = $("#lib-filter").value.trim().toLowerCase();
@@ -430,6 +432,26 @@ $("#open-last").onchange = (e) => { prefs.openLast = e.target.checked; applyPref
 $("#lookup-on").onchange = (e) => Native.setLookup(e.target.checked);
 $("#auto-sync").onchange = (e) => Native.setAutoSync(e.target.checked);
 $("#auto-fetch").onchange = (e) => Native.setAutoFetch(e.target.checked);
+
+// ---- the app itself: a newer one is fetched from the PC with the book list (Updater.kt)
+function drawUpdate() {
+  let u = null;
+  try { $("#auto-update").checked = Native.autoUpdate(); u = JSON.parse(Native.updateInfo() || "null"); } catch (e) {}
+  $("#update-bar").classList.toggle("hidden", !u);
+  if (u) $("#update-text").textContent = `BookSync ${u.version} has arrived from your PC.` + UPDATE_HOW[u.how];
+}
+const UPDATE_HOW = {
+  auto: " It installs when you leave the app.",
+  first: " Tap Update now. Android asks once to let BookSync install it; later updates go in by themselves.",
+  ask: " Tap Update now to install it.",
+};
+function onUpdate(data) {
+  drawUpdate();
+  if (data.fresh) toast(`BookSync ${data.version} has arrived from your PC. ` +
+    (data.how === "auto" ? "It installs when you leave the app." : "Go to the shelf and tap Update now to install it."), 8000);
+}
+$("#update-now").onclick = () => { toast("Installing the update. BookSync closes when it is in: open it again.", 9000); Native.installUpdate(); };
+$("#auto-update").onchange = (e) => { Native.setAutoUpdate(e.target.checked); drawUpdate(); };
 $("#auto-epubs").onchange = (e) => {
   if (e.target.checked && !Native.hasFileAccess()) { e.target.checked = false; toast("Allow file access first.", 5000); openLocal(null); return; }
   Native.setAutoEpubs(e.target.checked);
@@ -2200,6 +2222,12 @@ function lastReadBook() {
   return read.length ? read[0].id : null;
 }
 renderLibrary();
+try { // which version this is, at the foot of the library; and a word after an update
+  const v = Native.appVersion();
+  $("#app-version").textContent = "BookSync " + v;
+  if (prefs.appVersion && prefs.appVersion !== v) toast(`BookSync has been updated to ${v}.`, 6000);
+  if (prefs.appVersion !== v) { prefs.appVersion = v; applyPrefs(); }
+} catch (e) {}
 try {
   const link = Native.pendingLink();
   if (link) followLink(JSON.parse(link));

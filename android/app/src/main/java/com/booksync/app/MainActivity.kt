@@ -71,6 +71,8 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         downloader = Downloader(this) { ev, data -> sendToJs(ev, data) }
         downloader.resume()
+        Updater.tell = { ev, data -> sendToJs(ev, data) }
+        background.execute { Updater.tidy(this) }
         pendingLink = linkFrom(intent)
 
         root = FrameLayout(this)
@@ -233,6 +235,7 @@ class MainActivity : Activity() {
         }, MoreExecutors.directExecutor())
         main.post(ticker)
         downloader.visible = true
+        Updater.onScreen = true
     }
 
     override fun onResume() {
@@ -254,6 +257,13 @@ class MainActivity : Activity() {
 
     override fun onStop() {
         downloader.visible = false
+        Updater.onScreen = false
+        // A newer app fetched from the PC goes in now: nobody is looking, and nothing is playing.
+        // (Installing ends the app; the next start is the new version.)
+        if (Updater.quiet(this) && !PlaybackService.busy()) {
+            val app = applicationContext
+            Thread { Updater.install(app, byUser = false) }.start()
+        }
         main.removeCallbacks(ticker)
         controller?.release()
         controller = null
@@ -478,6 +488,13 @@ class MainActivity : Activity() {
             }
         /** Send this book's ebook and audio to the PC to be synced. */
         @JavascriptInterface fun syncWithPc(id: String) = downloader.sync(id)
+
+        // -------- the app itself, kept up to date from the PC (see Updater)
+        @JavascriptInterface fun appVersion(): String = Updater.version(ctx)
+        @JavascriptInterface fun updateInfo(): String = Updater.info(ctx)?.toString() ?: ""
+        @JavascriptInterface fun installUpdate() { val app = applicationContext; Thread { Updater.install(app, byUser = true) }.start() }
+        @JavascriptInterface fun autoUpdate(): Boolean = Updater.enabled(ctx)
+        @JavascriptInterface fun setAutoUpdate(on: Boolean) { Updater.setEnabled(ctx, on); if (on) downloader.autoFetch() }
 
         // -------- online lookup, placeholders, collections
         @JavascriptInterface fun lookupEnabled(): Boolean = prefs.getBoolean("lookup", true)

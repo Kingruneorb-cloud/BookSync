@@ -24,15 +24,18 @@
     <input id="lib-filter" type="search" placeholder="Filter" autocorrect="off">
   </div>
   <div id="scan-status" class="hint"></div>
+  <div id="update-bar" class="hidden"><span id="update-text"></span><button id="update-now" type="button">Update now</button></div>
   <div id="books"></div>
   <div class="settings">
     <label class="check"><input type="checkbox" id="open-last"> When BookSync starts, open the book I was last reading</label>
     <label class="check"><input type="checkbox" id="auto-epubs"> Add every ebook found on this phone to the shelf automatically</label>
     <label class="check"><input type="checkbox" id="auto-sync"> When a book has both its ebook and audio, send it to the PC to be synced (when the PC is reachable)</label>
     <label class="check"><input type="checkbox" id="auto-fetch"> Fetch books the server adds by itself, when it is reachable and this phone is on Wi-Fi</label>
+    <label class="check"><input type="checkbox" id="auto-update"> Keep this app up to date: when the PC holds a newer BookSync, fetch and install it</label>
     <label class="check"><input type="checkbox" id="lookup-on"> Look up titles, covers and series online (Open Library and Wikidata; only the title and author are sent)</label>
   </div>
   <p class="hint foot">Tap a book to open it. Press and hold for its details. Files are matched to your books in the background.</p>
+  <p class="hint foot" id="app-version"></p>
 </section>
 
 <!-- ============================== ADD A BOOK (placeholder) ============= -->

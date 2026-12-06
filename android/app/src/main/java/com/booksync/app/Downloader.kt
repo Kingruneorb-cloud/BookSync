@@ -102,7 +102,9 @@ class Downloader(private val ctx: Context, private val emit: (String, JSONObject
             emit("remote", JSONObject().put("books", JSONArray(body)))
         } catch (e: Exception) {
             emit("remote", JSONObject().put("error", friendly(e)))
+            return@execute
         }
+        Updater.check(ctx) { open(it) } // and the app itself, if the PC holds a newer one
     }
 
     /** [id] is the book's id on this phone, or a PC book's id for one that isn't on the phone yet. */
@@ -139,10 +141,13 @@ class Downloader(private val ctx: Context, private val emit: (String, JSONObject
      * A book deleted from the phone stays deleted.
      */
     fun autoFetch() {
-        if (server.isEmpty() || code.isEmpty() || !prefs.getBoolean("auto_fetch", true) || !unmetered()) return
+        val books = prefs.getBoolean("auto_fetch", true)
+        if (server.isEmpty() || code.isEmpty() || !unmetered() || (!books && !Updater.enabled(ctx))) return
         pool.execute {
             val remote = try { JSONArray(open("/api/books").inputStream.bufferedReader().readText()) }
                          catch (e: Exception) { return@execute } // away from home, or the server is off
+            Updater.check(ctx) { open(it) } // the app itself, if the server holds a newer one
+            if (!books) return@execute
             try { if (BookStore.applySeries(ctx, remote)) emit("library", JSONObject()) } catch (e: Exception) { }
             val mine = HashMap<String, JSONObject>()
             val list = BookStore.list(ctx)
