@@ -112,7 +112,10 @@ def align(book_words: list[str], trans_words: list[dict]) -> dict:
     """book_words: normalized words (may be "" for punctuation-only tokens).
     trans_words: [{"w": normalized, "s": start_seconds, "e": end_seconds}] in audio order.
 
-    Returns {"times": [float|None per book word], "matched": int, "coverage": float}.
+    Returns {"times": [float|None per book word], "matched": int, "coverage": float, "narrated": float, ...}.
+    "coverage" counts only the part of the book the audio reads (from the first matched word to
+    the last): endnotes or a preface the narrator skips are not sync mistakes. "narrated" is how
+    much of the whole book that part is, and "coverage_all" the old whole-book figure.
     """
     # Work on non-empty words only, remembering where they came from.
     b_idx = [i for i, w in enumerate(book_words) if w]
@@ -136,10 +139,13 @@ def align(book_words: list[str], trans_words: list[dict]) -> dict:
 
     _interpolate(times)
     content_words = len(book)
+    read = pairs[-1][0] - pairs[0][0] + 1 if pairs else 0  # content words between the first and last match
     return {
         "times": [None if t is None else round(t, 2) for t in times],
         "matched": matched,
-        "coverage": round(matched / content_words, 4) if content_words else 0.0,
+        "coverage": round(matched / read, 4) if read else 0.0,
+        "narrated": round(read / content_words, 4) if content_words else 0.0,
+        "coverage_all": round(matched / content_words, 4) if content_words else 0.0,
         "first": next((i for i, t in enumerate(times) if t is not None), None),
         "last": next((i for i in range(len(times) - 1, -1, -1) if times[i] is not None), None),
     }
