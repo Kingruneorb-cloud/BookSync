@@ -801,4 +801,24 @@ def worker_transcript(body: WorkerTranscript):
     return {"ok": True, "left": left}
 
 
+class WorkerFailed(BaseModel):
+    book: str
+    file: str
+    reason: str = ""
+
+
+@app.post("/api/worker/failed")
+def worker_failed(body: WorkerFailed):
+    """The PC tried this file several times and cannot transcribe it: stop offering it.
+
+    The book stays usable (text and audio, unsynced) and is tried again when the server restarts.
+    """
+    d, m, i = _worker_track(body.book, body.file)
+    _claims.pop((body.book, body.file), None)
+    update_meta(d / "meta.json", status="error",
+                message=f"Your PC could not transcribe {body.file}: {body.reason[:300] or 'unknown error'}")
+    print(f"[{m['title'][:30]}] the PC gave up on {body.file}: {body.reason[:300]}", flush=True)
+    return {"ok": True}
+
+
 app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")

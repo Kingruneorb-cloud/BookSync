@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import queue
 import sys
 import threading
@@ -117,14 +118,20 @@ def start_worker(library: Path, on_change) -> None:
     def run():
         while True:
             book_id = _jobs.get()
+            waiting = False
             try:
-                process_book(library / book_id, on_change)
+                waiting = process_book(library / book_id, on_change) is False
             except Exception as e:
                 traceback.print_exc()
                 update_meta(library / book_id / "meta.json", status="error", message=str(e))
             finally:
                 with _lock:
                     _queued.discard(book_id)
+            if waiting:  # its transcripts are still to come from the PC: look again after the other books
+                time.sleep(1)
+                enqueue(book_id)
+            else:
+                _seen.pop(book_id, None)
     threading.Thread(target=run, daemon=True, name="transcriber").start()
 
 
@@ -178,8 +185,67 @@ SAMPLE_RATE = 16000
 CHUNK_SECONDS = 20 * 60
 
 
-def _audio_chunks(path: Path):
+WINDOWS_DECODE = Path(__file__).with_name("windows_decode.ps1")
+WAV_LIMIT_SECONDS = 30 * 3600  # a 16 kHz mono WAV file holds 37 hours; longer books go through AAC
+
+
+def _ffmpeg_reads(path: Path) -> bool:
+    """False for audio FFmpeg opens but cannot decode: xHE-AAC, which newer audiobooks come in."""
+    import av
+
+    with av.open(str(path)) as container:
+        stream = container.streams.audio[0]
+        try:
+            for n, _ in enumerate(container.decode(stream)):
+                if n >= 20:
+                    break
+        except av.error.PatchWelcomeError:
+            return False
+    return True
+
+
+def _windows_copy(path: Path, seconds: float, log=print) -> Path:
+    """A copy of the audio that FFmpeg can read, made by Windows' own decoder. The caller deletes its folder."""
+    import subprocess
+    import tempfile
+
+    if os.name != "nt":
+        raise RuntimeError(f"{path.name} is xHE-AAC audio, which this program can only read on a Windows 10/11 PC. "
+                           "Transcribe it from one, or convert the file to MP3 or ordinary AAC.")
+    kind = "wav" if seconds < WAV_LIMIT_SECONDS else "m4a"
+    out = Path(tempfile.mkdtemp(prefix="booksync-audio-")) / f"audio.{kind}"
+    log("This audio is xHE-AAC: converting it with Windows first (a minute or two)…")
+    try:
+        done = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(WINDOWS_DECODE),
+                               "-In", str(path), "-Out", str(out), "-Kind", kind],
+                              capture_output=True, text=True, errors="replace",
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        if done.returncode != 0 or not out.exists() or out.stat().st_size < 1024:
+            why = (done.stderr or done.stdout or "").strip().splitlines()
+            raise RuntimeError(f"Windows could not convert {path.name}" + (f": {why[-1][:200]}" if why else ""))
+    except Exception:
+        shutil.rmtree(out.parent, ignore_errors=True)
+        raise
+    return out
+
+
+def _audio_chunks(path: Path, log=print):
     """Yield (start_seconds, float32 mono 16 kHz numpy array) chunks of an audio file."""
+    if _ffmpeg_reads(path):
+        yield from _decode_chunks(path)
+        return
+    import av
+
+    with av.open(str(path)) as container:
+        seconds = (container.duration or 0) / 1_000_000
+    copy = _windows_copy(path, seconds, log)
+    try:
+        yield from _decode_chunks(copy)
+    finally:
+        shutil.rmtree(copy.parent, ignore_errors=True)
+
+
+def _decode_chunks(path: Path):
     import av
     import numpy as np
 
@@ -214,10 +280,12 @@ def _audio_chunks(path: Path):
 def transcribe_track(path: Path, lang: str | None, log=print, on_progress=lambda seconds: None):
     """One audio file -> ([[word, start, end], ...], language). Used here and by the PC worker."""
     model, device = _load_model(log)
+    if lang and lang not in getattr(model, "model", model).supported_languages:  # an ebook may say "und" or "unknown": let Whisper listen
+        lang = None
     words, last_report = [], 0.0
     # Decode ourselves in ~20-minute chunks: keeps memory flat for 20-hour .m4b files
     # and avoids faster-whisper's own decoder (incompatible with current PyAV).
-    for offset, chunk in _audio_chunks(path):
+    for offset, chunk in _audio_chunks(path, log):
         segments, info = model.transcribe(
             chunk, language=lang, word_timestamps=True,
             batch_size=16 if device == "cuda" else 4,
@@ -234,7 +302,11 @@ def transcribe_track(path: Path, lang: str | None, log=print, on_progress=lambda
     return words, lang
 
 
-def process_book(book_dir: Path, on_change=lambda: None) -> None:
+def process_book(book_dir: Path, on_change=lambda: None) -> bool:
+    """Transcribe (or collect the PC's transcripts for) one book and align it.
+
+    False = the PC has not sent every transcript yet; the caller asks again later.
+    """
     meta_path = book_dir / "meta.json"
     meta = read_meta(meta_path)
 
@@ -250,7 +322,10 @@ def process_book(book_dir: Path, on_change=lambda: None) -> None:
 
     tracks = meta["tracks"]
     if REMOTE:
-        _wait_for_worker(book_dir, meta, save)
+        if meta.get("status") == "error":  # the PC gave up on a file (server.py, /api/worker/failed)
+            return True
+        if not _transcripts_in(book_dir, meta, save):
+            return False
     else:
         lang = (meta.get("language") or "")[:2].lower() or None
         total = sum(t["duration"] for t in tracks) or 1.0
@@ -277,31 +352,33 @@ def process_book(book_dir: Path, on_change=lambda: None) -> None:
     save(message="Aligning transcript to text…")
     save(coverage=run_alignment(book_dir, meta))
     note = f" {moved} audio file(s) were out of order and were put in book order." if moved else ""
-    save(status="ready", progress=1.0,
-         message=f"Synced: {meta['coverage'] * 100:.1f}% of words matched exactly; the rest interpolated.{note}")
+    save(status="ready", progress=1.0, message=synced_message(book_dir, meta) + note)
+    return True
 
 
-def _wait_for_worker(book_dir: Path, meta: dict, save) -> None:
+_seen: dict[str, int] = {}  # book -> transcripts it had the last time we looked
+
+
+def _transcripts_in(book_dir: Path, meta: dict, save) -> bool:
     """PC-worker mode: the transcripts arrive over the network (server.py, /api/worker/...).
 
-    Each one that lands is aligned straight away, so the book is partly synced before the end.
+    True once every one is here. Until then this is called again every little while, and each
+    transcript that has landed since is aligned straight away, so the book is partly synced
+    before the end. It never blocks: one book the PC is slow with (or cannot do) must not keep
+    the finished ones from being aligned.
     """
     tracks = meta["tracks"]
-
-    def have() -> int:
-        return sum(1 for t in tracks if transcript_path(book_dir, t).exists())
-
-    seen = have()
-    if seen < len(tracks):
-        save(status="transcribing", message=WAITING_FOR_PC)
-    while seen < len(tracks):
-        time.sleep(2)
-        if not (book_dir / "meta.json").exists():
-            raise RuntimeError("book was deleted")
-        now = have()
-        if now > seen:
-            save(coverage=run_alignment(book_dir, meta))
-        seen = now
+    have = sum(1 for t in tracks if transcript_path(book_dir, t).exists())
+    if have >= len(tracks):
+        return True
+    before = _seen.get(book_dir.name)
+    if before is None:
+        if meta.get("status") != "transcribing":
+            save(status="transcribing", message=WAITING_FOR_PC)
+    elif have > before:
+        save(coverage=run_alignment(book_dir, meta))
+    _seen[book_dir.name] = have
+    return False
 
 
 def transcript_path(book_dir: Path, track: dict) -> Path:
@@ -329,6 +406,18 @@ def reorder_tracks(book_dir: Path, meta: dict, save) -> int:
         print("  audio order corrected: " + ", ".join(t.get("source_name", t["file"]) for t in new_tracks), flush=True)
     save(tracks=new_tracks, reordered=result["moved"])
     return result["moved"]
+
+
+def synced_message(book_dir: Path, meta: dict) -> str:
+    """What a finished book says about its sync. The percentage is of the words the audio reads."""
+    msg = f"Synced: {meta['coverage'] * 100:.1f}% of the narrated words matched exactly; the rest interpolated."
+    try:
+        narrated = json.loads((book_dir / "alignment.json").read_text("utf-8")).get("narrated", 1.0)
+    except (OSError, ValueError):
+        narrated = 1.0
+    if narrated < 0.97:
+        msg += f" The audiobook does not read {(1 - narrated) * 100:.0f}% of the ebook (such as notes or a preface)."
+    return msg
 
 
 def run_alignment(book_dir: Path, meta: dict) -> float:
