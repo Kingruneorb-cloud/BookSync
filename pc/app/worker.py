@@ -28,6 +28,7 @@ TMP = ROOT / "worker-tmp"
 IDLE_POLL = 20          # seconds between "anything to do?" when there is nothing to do
 OFFLINE_POLL = 60       # ... and when the server can't be reached
 UNLOAD_AFTER = 5 * 60   # give the graphics card's memory back after this long with no work
+GIVE_UP_AFTER = 3       # failures in a row on one file before telling the server it cannot be done
 
 
 def log(msg: str) -> None:
@@ -62,6 +63,13 @@ class Server:
 def gone(e: Exception) -> bool:
     """The server says this file is no longer wanted (book deleted, or it changed)."""
     return isinstance(e, urllib.error.HTTPError) and e.code in (404, 409, 410)
+
+
+def explain(e: Exception) -> str:
+    """Why a file failed, in words the phone can show."""
+    if type(e).__name__ == "PatchWelcomeError":
+        return "its audio format (probably xHE-AAC) is one this program's decoder cannot read"
+    return f"{type(e).__name__}: {e}"
 
 
 def do_job(server: Server, job: dict) -> None:
@@ -103,6 +111,7 @@ def run(server: Server) -> None:
     shutil.rmtree(TMP, ignore_errors=True)  # leftovers from a run that was cut short
     log(f"BookSync worker: watching {server.base}")
     idle_since, was_offline = time.time(), False
+    failures: dict[tuple[str, str], int] = {}
     while True:
         try:
             job = server.job()
@@ -130,10 +139,27 @@ def run(server: Server) -> None:
                 transcribe.unload_model()
             time.sleep(IDLE_POLL)
             continue
+        key = (job["book"], job["file"])
         try:
             do_job(server, job)
+            failures.pop(key, None)
         except Exception as e:
-            log(f"that file was dropped: {e}" if gone(e) else f"that file failed and will be tried again: {e}")
+            failures[key] = failures.get(key, 0) + 1
+            # the server being away is not the file's fault (FFmpeg's own errors are OSErrors too, so name these)
+            network = (isinstance(e, (urllib.error.URLError, ConnectionError, TimeoutError))
+                       and not isinstance(e, urllib.error.HTTPError))
+            if gone(e):
+                failures.pop(key, None)
+                log(f"that file was dropped: {e}")
+            elif failures[key] >= GIVE_UP_AFTER and not network:
+                failures.pop(key, None)
+                log(f"that file failed {GIVE_UP_AFTER} times, giving up on it: {explain(e)}")
+                try:
+                    server.post("/api/worker/failed", {"book": job["book"], "file": job["file"], "reason": explain(e)})
+                except Exception as e2:  # an older server has no such address: it will just offer the file again
+                    log(f"could not tell the server ({e2})")
+            else:
+                log(f"that file failed and will be tried again: {e}")
             time.sleep(5 if gone(e) else OFFLINE_POLL)
         idle_since = time.time()
 
